@@ -1,0 +1,51 @@
+drug_name,molecular_formula,drug_class,scaffold_family,functional_groups,known_disease_targets
+Imatinib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|amide|phenyl|heterocycle,Breast Cancer
+Nilotinib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|amide|phenyl|halogen|heterocycle,
+Dasatinib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|amide|phenyl|halogen|heterocycle|hydroxyl,
+Gefitinib,UNKNOWN,kinase_inhibitor,quinoline,amine|halogen|methoxy|phenyl|heterocycle,
+Erlotinib,UNKNOWN,kinase_inhibitor,quinoline,amine|methoxy|phenyl|heterocycle,
+Lapatinib,UNKNOWN,kinase_inhibitor,quinoline,amine|amide|halogen|methoxy|phenyl|heterocycle|sulfonyl,Breast Cancer
+Sorafenib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|amide|halogen|phenyl|heterocycle|carboxyl,
+Sunitinib,UNKNOWN,kinase_inhibitor,indole,amine|amide|ketone|phenyl|heterocycle,
+Pazopanib,UNKNOWN,kinase_inhibitor,indole,amine|phenyl|sulfonyl|heterocycle,
+Vemurafenib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|halogen|phenyl|heterocycle|sulfonyl,
+Crizotinib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|halogen|phenyl|heterocycle,
+Osimertinib,UNKNOWN,kinase_inhibitor,indole,amine|amide|methoxy|phenyl|heterocycle,
+Axitinib,UNKNOWN,kinase_inhibitor,indole,amine|amide|phenyl|sulfide|heterocycle,
+Ponatinib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|amide|phenyl|halogen|heterocycle,
+Regorafenib,UNKNOWN,kinase_inhibitor,pyrimidine,amine|amide|phenyl|halogen|heterocycle|carboxyl,
+Metformin,UNKNOWN,other,other,amine|heterocycle,Type 2 Diabetes|Breast Cancer
+Atorvastatin,UNKNOWN,anti_inflammatory,pyrimidine,hydroxyl|amine|amide|carboxyl|phenyl|heterocycle,Hypertension|Type 2 Diabetes
+Rosuvastatin,UNKNOWN,anti_inflammatory,pyrimidine,hydroxyl|amine|amide|carboxyl|phenyl|sulfonyl|heterocycle,Hypertension|Type 2 Diabetes
+Simvastatin,UNKNOWN,anti_inflammatory,steroid,hydroxyl|ester|carboxyl,Hypertension|Type 2 Diabetes
+Pioglitazone,UNKNOWN,other,benzimidazole,amine|ketone|phenyl|heterocycle|sulfide,Type 2 Diabetes
+Losartan,UNKNOWN,other,indole,hydroxyl|amine|phenyl|halogen|heterocycle,Hypertension
+Valsartan,UNKNOWN,other,other,amine|amide|carboxyl|phenyl|heterocycle,Hypertension
+Verapamil,UNKNOWN,other,benzene,amine|methoxy|phenyl|heterocycle,Hypertension
+Amlodipine,UNKNOWN,other,pyrimidine,amine|ester|halogen|phenyl|heterocycle,Hypertension
+Propranolol,UNKNOWN,other,indole,hydroxyl|amine|phenyl|heterocycle,Hypertension
+Fluoxetine,UNKNOWN,other,benzene,amine|halogen|phenyl|methoxy,
+Sertraline,UNKNOWN,other,indole,amine|halogen|phenyl|heterocycle,
+Paroxetine,UNKNOWN,other,piperidine,amine|phenyl|heterocycle|methoxy,
+Haloperidol,UNKNOWN,dopamine_agent,piperidine,hydroxyl|amine|ketone|halogen|phenyl|heterocycle,Parkinson's Disease
+Risperidone,UNKNOWN,dopamine_agent,benzimidazole,amine|ketone|phenyl|halogen|heterocycle,
+Olanzapine,UNKNOWN,dopamine_agent,benzimidazole,amine|phenyl|heterocycle,
+Levodopa,UNKNOWN,dopamine_agent,benzene,amine|hydroxyl|carboxyl|phenyl,Parkinson's Disease
+Selegiline,UNKNOWN,dopamine_agent,benzene,amine|phenyl,Parkinson's Disease
+Donepezil,UNKNOWN,cholinesterase_inhibitor,indole,amine|methoxy|phenyl|heterocycle,Alzheimer's Disease
+Memantine,UNKNOWN,cholinesterase_inhibitor,other,amine,Alzheimer's Disease
+Galantamine,UNKNOWN,cholinesterase_inhibitor,other,hydroxyl|amine|methoxy|phenyl|heterocycle,Alzheimer's Disease
+Riluzole,UNKNOWN,other,benzene,amine|amide|halogen|phenyl|heterocycle,
+Celecoxib,UNKNOWN,anti_inflammatory,pyrazole,amine|halogen|phenyl|sulfonyl|heterocycle,
+Ibuprofen,UNKNOWN,anti_inflammatory,benzene,carboxyl|phenyl,
+Diclofenac,UNKNOWN,anti_inflammatory,benzene,amine|carboxyl|halogen|phenyl,
+Allopurinol,UNKNOWN,other,purine,hydroxyl|amine|heterocycle,
+Methotrexate,UNKNOWN,antimetabolite,purine,amine|amide|carboxyl|phenyl|heterocycle,Breast Cancer
+Tamoxifen,UNKNOWN,other,benzene,amine|phenyl,Breast Cancer
+Anastrozole,UNKNOWN,other,benzimidazole,amine|heterocycle|phenyl,Breast Cancer
+Letrozole,UNKNOWN,other,benzimidazole,amine|heterocycle|phenyl,Breast Cancer
+Bexarotene,UNKNOWN,other,benzene,carboxyl|phenyl,Breast Cancer
+Etoposide,UNKNOWN,other,other,hydroxyl|ester|ketone|methoxy|phenyl|heterocycle,Breast Cancer
+Cisplatin,UNKNOWN,other,other,amine,Breast Cancer
+Cyclophosphamide,UNKNOWN,antimetabolite,other,amine|halogen|phosphate|heterocycle,Breast Cancer
+Bortezomib,UNKNOWN,proteasome_inhibitor,other,amine|amide|phenyl|heterocycle|carboxyl,Breast Cancer
