@@ -17,6 +17,7 @@ export default function App() {
   const [error, setError] = useState(null)
   const [diseaseNamesList, setDiseaseNamesList] = useState([])
   const [allCompositions, setAllCompositions] = useState([])
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => {
     fetchMeta()
@@ -41,6 +42,7 @@ export default function App() {
     setSelectedDisease(name)
     setResults(null)
     setError(null)
+    setSidebarOpen(false)
   }, [])
 
   const handleRun = useCallback(async () => {
@@ -64,11 +66,33 @@ export default function App() {
       </div>
 
       <div className="app-shell">
+        <button
+          type="button"
+          className="sidebar-toggle"
+          onClick={() => setSidebarOpen(open => !open)}
+          aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          aria-expanded={sidebarOpen}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+        {sidebarOpen && (
+          <button
+            type="button"
+            className="sidebar-backdrop"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar"
+          />
+        )}
+
         <Sidebar
           meta={meta}
           metaError={metaError}
           selectedDisease={selectedDisease}
           onSelectDisease={handleSelectDisease}
+          isOpen={sidebarOpen}
         />
 
         <main className="main">
