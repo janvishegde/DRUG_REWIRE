@@ -5,7 +5,7 @@ Builds drug composition feature vectors and similarity matrices.
 Outputs:
   - composition_feature_matrix.npy  (50 x F) binary feature matrix
   - composition_similarity_matrix.npy  (50 x 50) pairwise Jaccard similarity
-  - disease_composition_scores.npy  (50 x 5) drug-disease composition score
+  - disease_composition_scores.npy  (50 x D) drug-disease composition score
   - composition_feature_names.txt   F feature names
 """
 
@@ -36,7 +36,10 @@ DISEASE_NAME_MAP = {
     "Alzheimer's Disease":  "alzheimer_disease",
     "Type 2 Diabetes":      "type_2_diabetes",
     "Breast Cancer":        "breast_cancer",
-    "Hypertension":         "gastric_cancer",  # closest proxy in dataset
+    "Hypertension":         "hypertension",
+    "Leukemia":             "chronic_myeloid_leukemia",
+    "Rheumatoid Arthritis": "rheumatoid_arthritis",
+    "Crohn's Disease":      "crohn_disease",
 }
 
 # ── Build feature vocabulary ────────────────────────────────────────────────

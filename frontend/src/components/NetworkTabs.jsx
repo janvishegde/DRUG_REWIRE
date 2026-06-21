@@ -12,6 +12,9 @@ export const DISEASE_COLORS = [
   '#a855f7',  // purple  — disease 2  (Type 2 Diabetes)
   '#22c55e',  // green   — disease 3  (Breast Cancer)
   '#ef4444',  // red     — disease 4  (Hypertension)
+  '#eab308',  // yellow  — disease 5  (Leukemia)
+  '#ec4899',  // pink    — disease 6  (Rheumatoid Arthritis)
+  '#14b8a6',  // teal    — disease 7  (Crohn's Disease)
 ]
 
 export default function NetworkTabs({ results, diseaseNames = [], analyzeResponse }) {

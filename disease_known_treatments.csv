@@ -1,0 +1,9 @@
+disease,drug_name,description,drug_class
+Parkinson's Disease,Levodopa,established Parkinson's treatment,dopamine_agent
+Alzheimer's Disease,Donepezil,established Alzheimer's symptomatic treatment,cholinesterase_inhibitor
+Type 2 Diabetes,Metformin,first-line type 2 diabetes therapy,antidiabetic
+Breast Cancer,Tamoxifen,established hormone-receptor breast cancer therapy,selective_estrogen_receptor_modulator
+Hypertension,Losartan,established antihypertensive angiotensin receptor blocker,angiotensin_receptor_blocker
+Leukemia,Imatinib,established BCR-ABL targeted leukemia therapy,kinase_inhibitor
+Rheumatoid Arthritis,Methotrexate,first-line rheumatoid arthritis disease-modifying therapy,antimetabolite
+Crohn's Disease,Methotrexate,documented immunomodulator used in Crohn's disease,antimetabolite

@@ -51,7 +51,7 @@ function Structure2D({ drugName }) {
 export default function ComparativeAnalysisPanel({ data }) {
   if (!data?.reference_drug?.name) return null
 
-  const { reference_drug, suggestions = [], active_disease } = data
+  const { reference_drug, suggestions = [], active_disease, method_label } = data
   const ranked = suggestions.filter(
     item => item.drug_name && typeof item.structural_similarity_to_reference === 'number'
   )
@@ -132,9 +132,9 @@ export default function ComparativeAnalysisPanel({ data }) {
       </div>
 
       <p className="comparative-panel__caption">
-        Structural similarity to <strong>{reference_drug.name}</strong>, computed via Morgan
-        fingerprint Tanimoto similarity (RDKit) — independent of the network-based Rewiring
-        Signature Vector ranking above.
+        Similarity to <strong>{reference_drug.name}</strong>, computed with{' '}
+        {method_label || 'chemical feature similarity'} from the composition fingerprints —
+        independent of the network-based Rewiring Signature Vector ranking above.
       </p>
     </div>
   )

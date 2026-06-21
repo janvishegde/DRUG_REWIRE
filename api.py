@@ -29,6 +29,7 @@ DISEASE_NAMES_PATH = REPO_ROOT / "disease_names.txt"
 PPI_PATH = REPO_ROOT / "ppi_genes.csv"
 TARGETS_PATH = REPO_ROOT / "data" / "processed" / "canonical_drug_targets.csv"
 DISEASE_GENE_PATH = REPO_ROOT / "data" / "processed" / "disease_genes_expanded.csv"
+KNOWN_TREATMENTS_PATH = REPO_ROOT / "disease_known_treatments.csv"
 
 P2_PATH = REPO_ROOT / "src" / "P2"
 if str(P2_PATH) not in sys.path:
@@ -60,6 +61,7 @@ _comp_sim_matrix:  Optional[np.ndarray] = None
 _disease_comp_scores: Optional[np.ndarray] = None
 _comp_feat_names: list = []
 _disease_gene_sets: list[set] = []
+_known_treatments: dict = {}
 
 DISEASE_CSV_KEYS = {
     "Parkinson's Disease": "parkinson_disease",
@@ -67,6 +69,9 @@ DISEASE_CSV_KEYS = {
     "Type 2 Diabetes": "type_2_diabetes",
     "Breast Cancer": "breast_cancer",
     "Hypertension": "hypertension",
+    "Leukemia": "chronic_myeloid_leukemia",
+    "Rheumatoid Arthritis": "rheumatoid_arthritis",
+    "Crohn's Disease": "crohn_disease",
 }
 
 
@@ -123,8 +128,27 @@ def _load_disease_genes():
         _disease_gene_sets.append(set(genes))
 
 
+def _load_known_treatments():
+    global _known_treatments
+    _known_treatments = {}
+    if not KNOWN_TREATMENTS_PATH.exists():
+        return
+    df = pd.read_csv(KNOWN_TREATMENTS_PATH)
+    df.columns = df.columns.str.strip().str.lower()
+    for _, row in df.iterrows():
+        disease = str(row.get("disease", "")).strip()
+        if not disease:
+            continue
+        _known_treatments[disease] = {
+            "name": str(row.get("drug_name", "")).strip(),
+            "description": str(row.get("description", "")).strip(),
+            "class": str(row.get("drug_class", "")).strip(),
+        }
+
+
 _load_composition_data()
 _load_disease_genes()
+_load_known_treatments()
 print(f"Composition data loaded: {len(_composition_data)} drugs, matrices: "
       f"feat={_comp_feat_matrix is not None}, sim={_comp_sim_matrix is not None}, "
       f"dis={_disease_comp_scores is not None}")
@@ -136,6 +160,9 @@ DISEASE_NODE_COLORS = [
     "#a855f7",  # purple  — disease 2  (Type 2 Diabetes)
     "#22c55e",  # green   — disease 3  (Breast Cancer)
     "#ef4444",  # red     — disease 4  (Hypertension)
+    "#eab308",  # yellow  — disease 5  (Leukemia)
+    "#ec4899",  # pink    — disease 6  (Rheumatoid Arthritis)
+    "#14b8a6",  # teal    — disease 7  (Crohn's Disease)
 ]
 
 DRUG_CLASS_COLORS = {
@@ -209,6 +236,65 @@ def _get_disease_composition_profile(d_idx: int) -> dict:
     }
 
 
+def _normalized_rsv_cosine_scores(d_idx: int) -> np.ndarray:
+    """Cosine scores after z-scoring RSV dimensions against the drug pool."""
+    mean = drug_rsv.mean(axis=0, keepdims=True)
+    std = drug_rsv.std(axis=0, keepdims=True)
+    std = np.where(std < 1e-8, 1.0, std)
+    drug_z = (drug_rsv - mean) / std
+    disease_z = (disease_drs[d_idx:d_idx + 1] - mean) / std
+    return cosine_similarity(drug_z, disease_z).flatten()
+
+
+def _feature_jaccard_by_drug_name(drug_a: str, drug_b: str) -> Optional[float]:
+    """Similarity between existing composition feature fingerprints."""
+    if _comp_feat_matrix is None or drug_a not in drug_names or drug_b not in drug_names:
+        return None
+    a = _comp_feat_matrix[drug_names.index(drug_a)]
+    b = _comp_feat_matrix[drug_names.index(drug_b)]
+    union = np.sum(np.clip(a + b, 0, 1))
+    if union <= 0:
+        return 0.0
+    return float(np.sum(a * b) / union)
+
+
+def _build_comparative_analysis(disease_name: str, ranked_results: list[dict]) -> Optional[dict]:
+    """Known-treatment vs suggested-drug chemical comparison for the UI."""
+    reference = _known_treatments.get(disease_name)
+    if not reference or not reference.get("name"):
+        return None
+
+    ref_name = reference["name"]
+    suggestions = []
+    for row in ranked_results:
+        score = _feature_jaccard_by_drug_name(ref_name, row["drug"])
+        if score is None:
+            continue
+        suggestions.append({
+            "rank": row["rank"],
+            "drug_name": row["drug"],
+            "network_score": row["rsv_score"],
+            "composition_score": row["composition_score"],
+            "structural_similarity_to_reference": round(score, 4),
+        })
+
+    if not suggestions:
+        return None
+
+    ref_comp = _composition_data.get(ref_name, {})
+    return {
+        "active_disease": disease_name,
+        "method": "composition_feature_jaccard",
+        "method_label": "chemical feature Jaccard similarity",
+        "reference_drug": {
+            **reference,
+            "class": reference.get("class") or ref_comp.get("drug_class", "other"),
+            "in_drug_pool": ref_name in drug_names,
+        },
+        "suggestions": suggestions,
+    }
+
+
 # ── Models ────────────────────────────────────────────────────────────────────────────────
 class AnalyzeRequest(BaseModel):
     disease: str
@@ -249,8 +335,7 @@ def analyze(req: AnalyzeRequest):
     # Resolve disease index for composition scores
     d_idx: Optional[int] = idx
 
-    drs_vec = disease_drs[idx].reshape(1, -1)
-    sims = cosine_similarity(drug_rsv, drs_vec).flatten()
+    sims = _normalized_rsv_cosine_scores(idx)
     top_idx = np.argsort(sims)[::-1][: req.top_k]
 
     results = []
@@ -296,7 +381,11 @@ def analyze(req: AnalyzeRequest):
         },
         "composition_profile": _get_disease_composition_profile(d_idx) if d_idx is not None else {},
     }
-    return {"disease": disease_info, "results": results}
+    return {
+        "disease": disease_info,
+        "results": results,
+        "comparative_analysis": _build_comparative_analysis(disease_names[idx], results),
+    }
 
 
 @app.get("/api/network/{drug_name}", response_class=HTMLResponse)

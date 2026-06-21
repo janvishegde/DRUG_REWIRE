@@ -139,6 +139,16 @@ rheumatoid_arthritis,TYK2,0.6272
 rheumatoid_arthritis,TNFSF13B,0.6231
 rheumatoid_arthritis,STAT4,0.6185
 rheumatoid_arthritis,CTLA4,0.618
+crohn_disease,NOD2,0.9000
+crohn_disease,IL23R,0.8700
+crohn_disease,ATG16L1,0.8400
+crohn_disease,TNF,0.8200
+crohn_disease,IL10,0.8000
+crohn_disease,JAK2,0.7800
+crohn_disease,STAT3,0.7600
+crohn_disease,CARD9,0.7400
+crohn_disease,IRGM,0.7200
+crohn_disease,PTGS2,0.6500
 type_1_diabetes,BMPR2,0.8527
 type_1_diabetes,EIF2AK4,0.8094
 type_1_diabetes,KCNK3,0.7838

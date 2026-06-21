@@ -3,3 +3,6 @@ Alzheimer's Disease
 Type 2 Diabetes
 Breast Cancer
 Hypertension
+Leukemia
+Rheumatoid Arthritis
+Crohn's Disease
