@@ -13,10 +13,16 @@ to a drug-influenced state (G_drug).
 import copy
 import logging
 import sys
+from pathlib import Path
 
 import networkx as nx
 import numpy as np
 import pandas as pd
+
+# Import compute_rsv from repository root
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from compute_rsv import compute_rsv, compute_rsv_matrix
+
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -197,7 +203,7 @@ if __name__ == '__main__':
                 
                 # Final check that G0 is pristine
                 assert G0['ABL1'][neighbor_to_check]['weight'] == before_weight, "CRITICAL ERROR: G0 was modified!"
-                print("\nSUCCESS: Baseline graph G₀ remains unchanged after simulation.")
+                print("\nSUCCESS: Baseline graph G0 remains unchanged after simulation.")
             else:
                 print(f"INFO: Verification edge ('ABL1', '{neighbor_to_check}') not found.")
 

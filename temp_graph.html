@@ -1,0 +1,127 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 550px;
+                 background-color: transparent;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "LCK", "label": "LCK", "shape": "dot", "title": "Protein: LCK\u003cbr\u003eDegree: 7\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "PIK3CD", "label": "PIK3CD", "shape": "dot", "title": "Protein: PIK3CD\u003cbr\u003eDegree: 10\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CXCR4", "label": "CXCR4", "shape": "dot", "title": "Protein: CXCR4\u003cbr\u003eDegree: 6\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "VCL", "label": "VCL", "shape": "dot", "title": "Protein: VCL\u003cbr\u003eDegree: 9\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "AKAP12", "label": "AKAP12", "shape": "dot", "title": "Protein: AKAP12\u003cbr\u003eDegree: 1\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "PLEK2", "label": "PLEK2", "shape": "dot", "title": "Protein: PLEK2\u003cbr\u003eDegree: 2\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "FOS", "label": "FOS", "shape": "dot", "title": "Protein: FOS\u003cbr\u003eDegree: 9\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CCND1", "label": "CCND1", "shape": "dot", "title": "Protein: CCND1\u003cbr\u003eDegree: 9\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "KDR", "label": "KDR", "shape": "dot", "title": "Protein: KDR\u003cbr\u003eDegree: 7\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CDC37", "label": "CDC37", "shape": "dot", "title": "Protein: CDC37\u003cbr\u003eDegree: 3\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "TP53", "label": "TP53", "shape": "dot", "title": "Protein: TP53\u003cbr\u003eDegree: 16\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "PXN", "label": "PXN", "shape": "dot", "title": "Protein: PXN\u003cbr\u003eDegree: 10\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "NR0B2", "label": "NR0B2", "shape": "dot", "title": "Protein: NR0B2\u003cbr\u003eDegree: 2\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "HBEGF", "label": "HBEGF", "shape": "dot", "title": "Protein: HBEGF\u003cbr\u003eDegree: 4\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "F2R", "label": "F2R", "shape": "dot", "title": "Protein: F2R\u003cbr\u003eDegree: 1\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "MAP2K1", "label": "MAP2K1", "shape": "dot", "title": "Protein: MAP2K1\u003cbr\u003eDegree: 5\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "RET", "label": "RET", "shape": "dot", "title": "Protein: RET\u003cbr\u003eDegree: 3\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "NCF1", "label": "NCF1", "shape": "dot", "title": "Protein: NCF1\u003cbr\u003eDegree: 5\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "VASP", "label": "VASP", "shape": "dot", "title": "Protein: VASP\u003cbr\u003eDegree: 6\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "ITGB5", "label": "ITGB5", "shape": "dot", "title": "Protein: ITGB5\u003cbr\u003eDegree: 3\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "HGF", "label": "HGF", "shape": "dot", "title": "Protein: HGF\u003cbr\u003eDegree: 7\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "MDM2", "label": "MDM2", "shape": "dot", "title": "Protein: MDM2\u003cbr\u003eDegree: 7\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "ANK1", "label": "ANK1", "shape": "dot", "title": "Protein: ANK1\u003cbr\u003eDegree: 3\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "YAP1", "label": "YAP1", "shape": "dot", "title": "Protein: YAP1\u003cbr\u003eDegree: 4\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "SH3PXD2A", "label": "SH3PXD2A", "shape": "dot", "title": "Protein: SH3PXD2A\u003cbr\u003eDegree: 3\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "AKT1", "label": "AKT1", "shape": "dot", "title": "Protein: AKT1\u003cbr\u003eDegree: 24\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "RAP1A", "label": "RAP1A", "shape": "dot", "title": "Protein: RAP1A\u003cbr\u003eDegree: 4\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CD28", "label": "CD28", "shape": "dot", "title": "Protein: CD28\u003cbr\u003eDegree: 4\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "PTK2B", "label": "PTK2B", "shape": "dot", "title": "Protein: PTK2B\u003cbr\u003eDegree: 6\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "HRAS", "label": "HRAS", "shape": "dot", "title": "Protein: HRAS\u003cbr\u003eDegree: 13\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CFL2", "label": "CFL2", "shape": "dot", "title": "Protein: CFL2\u003cbr\u003eDegree: 5\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "TNFRSF1A", "label": "TNFRSF1A", "shape": "dot", "title": "Protein: TNFRSF1A\u003cbr\u003eDegree: 5\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "MBP", "label": "MBP", "shape": "dot", "title": "Protein: MBP\u003cbr\u003eDegree: 0\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CALCRL", "label": "CALCRL", "shape": "dot", "title": "Protein: CALCRL\u003cbr\u003eDegree: 0\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "RAC3", "label": "RAC3", "shape": "dot", "title": "Protein: RAC3\u003cbr\u003eDegree: 3\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CD24", "label": "CD24", "shape": "dot", "title": "Protein: CD24\u003cbr\u003eDegree: 2\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "HCLS1", "label": "HCLS1", "shape": "dot", "title": "Protein: HCLS1\u003cbr\u003eDegree: 9\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "IL6R", "label": "IL6R", "shape": "dot", "title": "Protein: IL6R\u003cbr\u003eDegree: 2\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "PTGS2", "label": "PTGS2", "shape": "dot", "title": "Protein: PTGS2\u003cbr\u003eDegree: 5\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "JAK2", "label": "JAK2", "shape": "dot", "title": "Protein: JAK2\u003cbr\u003eDegree: 14\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "CD44", "label": "CD44", "shape": "dot", "title": "Protein: CD44\u003cbr\u003eDegree: 10\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "ADAM15", "label": "ADAM15", "shape": "dot", "title": "Protein: ADAM15\u003cbr\u003eDegree: 2\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "NTN1", "label": "NTN1", "shape": "dot", "title": "Protein: NTN1\u003cbr\u003eDegree: 1\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "AGT", "label": "AGT", "shape": "dot", "title": "Protein: AGT\u003cbr\u003eDegree: 4\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "UNC5A", "label": "UNC5A", "shape": "dot", "title": "Protein: UNC5A\u003cbr\u003eDegree: 1\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "IGF1R", "label": "IGF1R", "shape": "dot", "title": "Protein: IGF1R\u003cbr\u003eDegree: 8\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "EGFR", "label": "EGFR", "shape": "dot", "title": "Protein: EGFR\u003cbr\u003eDegree: 25\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "HCK", "label": "HCK", "shape": "dot", "title": "Protein: HCK\u003cbr\u003eDegree: 8\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "ADIPOR1", "label": "ADIPOR1", "shape": "dot", "title": "Protein: ADIPOR1\u003cbr\u003eDegree: 1\u003cbr\u003eDrug target: No"}, {"color": "#3b82f6", "font": {"color": "#f8fafc"}, "id": "YES1", "label": "YES1", "shape": "dot", "title": "Protein: YES1\u003cbr\u003eDegree: 4\u003cbr\u003eDrug target: No"}]);
+                  edges = new vis.DataSet([{"from": "LCK", "title": "Weight: 736.000", "to": "PXN"}, {"from": "LCK", "title": "Weight: 748.000", "to": "EGFR"}, {"from": "LCK", "title": "Weight: 998.000", "to": "CD28"}, {"from": "LCK", "title": "Weight: 873.000", "to": "HCK"}, {"from": "LCK", "title": "Weight: 916.000", "to": "CD44"}, {"from": "LCK", "title": "Weight: 799.000", "to": "AKT1"}, {"from": "LCK", "title": "Weight: 809.000", "to": "YES1"}, {"from": "PIK3CD", "title": "Weight: 928.000", "to": "KDR"}, {"from": "PIK3CD", "title": "Weight: 942.000", "to": "EGFR"}, {"from": "PIK3CD", "title": "Weight: 933.000", "to": "RAC3"}, {"from": "PIK3CD", "title": "Weight: 943.000", "to": "CD28"}, {"from": "PIK3CD", "title": "Weight: 922.000", "to": "RAP1A"}, {"from": "PIK3CD", "title": "Weight: 770.000", "to": "HCK"}, {"from": "PIK3CD", "title": "Weight: 976.000", "to": "AKT1"}, {"from": "PIK3CD", "title": "Weight: 938.000", "to": "JAK2"}, {"from": "PIK3CD", "title": "Weight: 971.000", "to": "HRAS"}, {"from": "PIK3CD", "title": "Weight: 950.000", "to": "IGF1R"}, {"from": "CXCR4", "title": "Weight: 812.000", "to": "HGF"}, {"from": "CXCR4", "title": "Weight: 706.000", "to": "CCND1"}, {"from": "CXCR4", "title": "Weight: 936.000", "to": "AGT"}, {"from": "CXCR4", "title": "Weight: 874.000", "to": "JAK2"}, {"from": "CXCR4", "title": "Weight: 750.000", "to": "AKT1"}, {"from": "CXCR4", "title": "Weight: 994.000", "to": "CD44"}, {"from": "VCL", "title": "Weight: 957.000", "to": "HCLS1"}, {"from": "VCL", "title": "Weight: 797.000", "to": "AKT1"}, {"from": "VCL", "title": "Weight: 720.000", "to": "MAP2K1"}, {"from": "VCL", "title": "Weight: 999.000", "to": "VASP"}, {"from": "VCL", "title": "Weight: 999.000", "to": "PXN"}, {"from": "VCL", "title": "Weight: 928.000", "to": "PTK2B"}, {"from": "VCL", "title": "Weight: 907.000", "to": "ITGB5"}, {"from": "VCL", "title": "Weight: 714.000", "to": "HRAS"}, {"from": "VCL", "title": "Weight: 830.000", "to": "CFL2"}, {"from": "AKAP12", "title": "Weight: 810.000", "to": "EGFR"}, {"from": "PLEK2", "title": "Weight: 812.000", "to": "ANK1"}, {"from": "PLEK2", "title": "Weight: 871.000", "to": "AKT1"}, {"from": "FOS", "title": "Weight: 942.000", "to": "CCND1"}, {"from": "FOS", "title": "Weight: 722.000", "to": "MDM2"}, {"from": "FOS", "title": "Weight: 952.000", "to": "TP53"}, {"from": "FOS", "title": "Weight: 940.000", "to": "EGFR"}, {"from": "FOS", "title": "Weight: 819.000", "to": "PTGS2"}, {"from": "FOS", "title": "Weight: 756.000", "to": "YAP1"}, {"from": "FOS", "title": "Weight: 746.000", "to": "AKT1"}, {"from": "FOS", "title": "Weight: 763.000", "to": "HRAS"}, {"from": "FOS", "title": "Weight: 715.000", "to": "JAK2"}, {"from": "CCND1", "title": "Weight: 923.000", "to": "AKT1"}, {"from": "CCND1", "title": "Weight: 841.000", "to": "EGFR"}, {"from": "CCND1", "title": "Weight: 751.000", "to": "MAP2K1"}, {"from": "CCND1", "title": "Weight: 926.000", "to": "MDM2"}, {"from": "CCND1", "title": "Weight: 747.000", "to": "HRAS"}, {"from": "CCND1", "title": "Weight: 852.000", "to": "JAK2"}, {"from": "CCND1", "title": "Weight: 946.000", "to": "TP53"}, {"from": "KDR", "title": "Weight: 966.000", "to": "HGF"}, {"from": "KDR", "title": "Weight: 805.000", "to": "EGFR"}, {"from": "KDR", "title": "Weight: 715.000", "to": "AKT1"}, {"from": "KDR", "title": "Weight: 730.000", "to": "TP53"}, {"from": "KDR", "title": "Weight: 926.000", "to": "JAK2"}, {"from": "KDR", "title": "Weight: 735.000", "to": "PXN"}, {"from": "CDC37", "title": "Weight: 995.000", "to": "AKT1"}, {"from": "CDC37", "title": "Weight: 917.000", "to": "EGFR"}, {"from": "CDC37", "title": "Weight: 726.000", "to": "HCK"}, {"from": "TP53", "title": "Weight: 741.000", "to": "TNFRSF1A"}, {"from": "TP53", "title": "Weight: 777.000", "to": "NR0B2"}, {"from": "TP53", "title": "Weight: 999.000", "to": "MDM2"}, {"from": "TP53", "title": "Weight: 734.000", "to": "ANK1"}, {"from": "TP53", "title": "Weight: 925.000", "to": "HRAS"}, {"from": "TP53", "title": "Weight: 853.000", "to": "IGF1R"}, {"from": "TP53", "title": "Weight: 876.000", "to": "CD44"}, {"from": "TP53", "title": "Weight: 728.000", "to": "JAK2"}, {"from": "TP53", "title": "Weight: 721.000", "to": "YAP1"}, {"from": "TP53", "title": "Weight: 974.000", "to": "PTGS2"}, {"from": "TP53", "title": "Weight: 801.000", "to": "RET"}, {"from": "TP53", "title": "Weight: 943.000", "to": "EGFR"}, {"from": "TP53", "title": "Weight: 994.000", "to": "AKT1"}, {"from": "PXN", "title": "Weight: 971.000", "to": "VASP"}, {"from": "PXN", "title": "Weight: 999.000", "to": "PTK2B"}, {"from": "PXN", "title": "Weight: 901.000", "to": "ITGB5"}, {"from": "PXN", "title": "Weight: 788.000", "to": "CFL2"}, {"from": "PXN", "title": "Weight: 994.000", "to": "HCLS1"}, {"from": "PXN", "title": "Weight: 825.000", "to": "EGFR"}, {"from": "PXN", "title": "Weight: 881.000", "to": "AKT1"}, {"from": "NR0B2", "title": "Weight: 812.000", "to": "MDM2"}, {"from": "HBEGF", "title": "Weight: 708.000", "to": "HGF"}, {"from": "HBEGF", "title": "Weight: 999.000", "to": "EGFR"}, {"from": "HBEGF", "title": "Weight: 990.000", "to": "CD44"}, {"from": "HBEGF", "title": "Weight: 830.000", "to": "PTGS2"}, {"from": "F2R", "title": "Weight: 936.000", "to": "AGT"}, {"from": "MAP2K1", "title": "Weight: 989.000", "to": "HRAS"}, {"from": "MAP2K1", "title": "Weight: 757.000", "to": "JAK2"}, {"from": "MAP2K1", "title": "Weight: 719.000", "to": "RAP1A"}, {"from": "RET", "title": "Weight: 826.000", "to": "EGFR"}, {"from": "RET", "title": "Weight: 842.000", "to": "HRAS"}, {"from": "NCF1", "title": "Weight: 937.000", "to": "RAP1A"}, {"from": "NCF1", "title": "Weight: 786.000", "to": "AGT"}, {"from": "NCF1", "title": "Weight: 993.000", "to": "AKT1"}, {"from": "NCF1", "title": "Weight: 918.000", "to": "HCLS1"}, {"from": "NCF1", "title": "Weight: 851.000", "to": "RAC3"}, {"from": "VASP", "title": "Weight: 757.000", "to": "AKT1"}, {"from": "VASP", "title": "Weight: 941.000", "to": "HCLS1"}, {"from": "VASP", "title": "Weight: 709.000", "to": "ITGB5"}, {"from": "VASP", "title": "Weight: 873.000", "to": "CFL2"}, {"from": "HGF", "title": "Weight: 882.000", "to": "AKT1"}, {"from": "HGF", "title": "Weight: 980.000", "to": "EGFR"}, {"from": "HGF", "title": "Weight: 964.000", "to": "CD44"}, {"from": "HGF", "title": "Weight: 955.000", "to": "IGF1R"}, {"from": "MDM2", "title": "Weight: 999.000", "to": "AKT1"}, {"from": "MDM2", "title": "Weight: 897.000", "to": "EGFR"}, {"from": "MDM2", "title": "Weight: 981.000", "to": "IGF1R"}, {"from": "ANK1", "title": "Weight: 971.000", "to": "CD44"}, {"from": "YAP1", "title": "Weight: 884.000", "to": "EGFR"}, {"from": "YAP1", "title": "Weight: 987.000", "to": "YES1"}, {"from": "SH3PXD2A", "title": "Weight: 832.000", "to": "CFL2"}, {"from": "SH3PXD2A", "title": "Weight: 971.000", "to": "HCLS1"}, {"from": "SH3PXD2A", "title": "Weight: 900.000", "to": "ADAM15"}, {"from": "AKT1", "title": "Weight: 817.000", "to": "TNFRSF1A"}, {"from": "AKT1", "title": "Weight: 792.000", "to": "EGFR"}, {"from": "AKT1", "title": "Weight: 898.000", "to": "HCLS1"}, {"from": "AKT1", "title": "Weight: 802.000", "to": "CD28"}, {"from": "AKT1", "title": "Weight: 821.000", "to": "AGT"}, {"from": "AKT1", "title": "Weight: 775.000", "to": "PTGS2"}, {"from": "AKT1", "title": "Weight: 732.000", "to": "JAK2"}, {"from": "AKT1", "title": "Weight: 777.000", "to": "CD44"}, {"from": "AKT1", "title": "Weight: 896.000", "to": "HRAS"}, {"from": "RAP1A", "title": "Weight: 703.000", "to": "HRAS"}, {"from": "CD28", "title": "Weight: 801.000", "to": "CD44"}, {"from": "PTK2B", "title": "Weight: 835.000", "to": "EGFR"}, {"from": "PTK2B", "title": "Weight: 912.000", "to": "RAC3"}, {"from": "PTK2B", "title": "Weight: 761.000", "to": "HCLS1"}, {"from": "PTK2B", "title": "Weight: 930.000", "to": "HCK"}, {"from": "HRAS", "title": "Weight: 994.000", "to": "EGFR"}, {"from": "HRAS", "title": "Weight: 781.000", "to": "JAK2"}, {"from": "HRAS", "title": "Weight: 949.000", "to": "IGF1R"}, {"from": "HRAS", "title": "Weight: 714.000", "to": "YES1"}, {"from": "CFL2", "title": "Weight: 995.000", "to": "HCLS1"}, {"from": "TNFRSF1A", "title": "Weight: 916.000", "to": "IL6R"}, {"from": "TNFRSF1A", "title": "Weight: 702.000", "to": "JAK2"}, {"from": "TNFRSF1A", "title": "Weight: 864.000", "to": "EGFR"}, {"from": "CD24", "title": "Weight: 806.000", "to": "EGFR"}, {"from": "CD24", "title": "Weight: 898.000", "to": "CD44"}, {"from": "HCLS1", "title": "Weight: 718.000", "to": "HCK"}, {"from": "IL6R", "title": "Weight: 963.000", "to": "JAK2"}, {"from": "PTGS2", "title": "Weight: 836.000", "to": "EGFR"}, {"from": "JAK2", "title": "Weight: 986.000", "to": "EGFR"}, {"from": "JAK2", "title": "Weight: 842.000", "to": "HCK"}, {"from": "JAK2", "title": "Weight: 981.000", "to": "IGF1R"}, {"from": "CD44", "title": "Weight: 998.000", "to": "EGFR"}, {"from": "ADAM15", "title": "Weight: 761.000", "to": "HCK"}, {"from": "NTN1", "title": "Weight: 999.000", "to": "UNC5A"}, {"from": "IGF1R", "title": "Weight: 989.000", "to": "EGFR"}, {"from": "IGF1R", "title": "Weight: 878.000", "to": "ADIPOR1"}, {"from": "EGFR", "title": "Weight: 913.000", "to": "YES1"}, {"from": "EGFR", "title": "Weight: 795.000", "to": "HCK"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"barnesHut": {"gravitationalConstant": -3000, "springLength": 100}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

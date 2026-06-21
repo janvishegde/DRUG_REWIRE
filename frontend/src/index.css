@@ -940,3 +940,185 @@ select:focus { border-color:var(--primary); box-shadow:var(--shadow-glow); }
 }
 
 .structure-2d-link:hover { text-decoration: underline; }
+
+/* ─── Sidebar: grouped disease accordions ─────────────────────────────────────── */
+.disease-list--grouped { gap: 6px; }
+.disease-category { border-radius: var(--radius-sm); overflow: hidden; }
+.disease-category-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: all var(--t) var(--ease);
+}
+.disease-category-header:hover {
+  background: var(--primary-lt);
+  color: var(--primary);
+  border-color: var(--border-hard);
+}
+.disease-category-header.open {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+.disease-category-chevron {
+  font-size: 10px;
+  color: var(--text-4);
+  flex-shrink: 0;
+}
+.disease-category-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 4px 6px;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: rgba(248, 250, 255, 0.5);
+}
+.disease-btn--nested {
+  padding: 8px 10px 8px 12px;
+  font-size: 12.5px;
+}
+
+/* ─── Comparative Analysis panel ─────────────────────────────────────────────── */
+.comparative-panel-wrap {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.comparative-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.comparative-panel__grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .comparative-panel__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparative-reference-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-hard);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.comparative-reference-title {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+  margin-bottom: 14px;
+}
+
+.comparative-reference-title strong {
+  color: var(--text-1);
+  font-weight: 800;
+}
+
+.comparative-reference-sub {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.comparative-reference-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.structure-2d-wrap--compact .structure-2d-frame {
+  min-height: 160px;
+}
+
+.comparative-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comparative-suggestion-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  animation: fadeUp 0.4s var(--ease) both;
+  transition: border-color var(--t), box-shadow var(--t);
+}
+
+.comparative-suggestion-row:hover {
+  border-color: var(--border-hard);
+  box-shadow: var(--shadow-sm);
+}
+
+.comparative-suggestion-rank {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary-lt);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-hard);
+}
+
+.comparative-suggestion-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.comparative-suggestion-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 6px;
+}
+
+.comparative-suggestion-bar {
+  min-width: 0;
+}
+
+.comparative-panel__caption {
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--text-4);
+  line-height: 1.6;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.comparative-panel__caption strong {
+  color: var(--text-3);
+  font-weight: 700;
+}

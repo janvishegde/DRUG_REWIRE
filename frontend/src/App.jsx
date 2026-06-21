@@ -58,7 +58,6 @@ export default function App() {
 
   return (
     <>
-      {/* Animated gradient orbs */}
       <div className="bg-orbs" aria-hidden="true">
         <div className="orb orb-1" /><div className="orb orb-2" />
         <div className="orb orb-3" /><div className="orb orb-4" />
@@ -92,7 +91,6 @@ export default function App() {
             </div>
           )}
 
-          {/* Skeleton while loading */}
           {loading && (
             <div className="card" style={{ marginBottom: 24 }}>
               {[...Array(topK)].map((_, i) => (
@@ -105,7 +103,6 @@ export default function App() {
             </div>
           )}
 
-          {/* Results */}
           {results && !loading && (
             <>
               <div className="card" style={{ marginBottom: 22, animation: 'fadeUp 0.45s ease both' }}>
@@ -114,12 +111,15 @@ export default function App() {
               </div>
 
               <div className="card" style={{ animation: 'fadeUp 0.45s 0.12s ease both' }}>
-                <NetworkTabs results={results.results} diseaseNames={diseaseNamesList} />
+                <NetworkTabs
+                  results={results.results}
+                  diseaseNames={diseaseNamesList}
+                  analyzeResponse={results}
+                />
               </div>
             </>
           )}
 
-          {/* Empty state */}
           {!results && !loading && !error && (
             <div className="card">
               <div className="empty-state">

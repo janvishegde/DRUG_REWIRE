@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react'
 import { fetchEdges, networkUrl } from '../api'
 import CompositionPanel from './CompositionPanel'
+import ComparativeAnalysisPanel from './ComparativeAnalysisPanel'
+import { getComparativeAnalysis } from '../utils/comparativeAnalysis'
 
 // Disease color scheme — must match DISEASE_NODE_COLORS in api.py
 export const DISEASE_COLORS = [
@@ -12,12 +14,13 @@ export const DISEASE_COLORS = [
   '#ef4444',  // red     — disease 4  (Hypertension)
 ]
 
-export default function NetworkTabs({ results, diseaseNames = [] }) {
+export default function NetworkTabs({ results, diseaseNames = [], analyzeResponse }) {
   const [activeTab, setActiveTab] = useState(0)
   const [selectedDrug, setSelectedDrug] = useState(results[0]?.drug || '')
   const [edges, setEdges] = useState(null)
   const [edgesLoading, setEdgesLoading] = useState(false)
   const [edgesError, setEdgesError] = useState(null)
+  const [networkError, setNetworkError] = useState(null)
 
   useEffect(() => {
     if (results?.[0]?.drug) setSelectedDrug(results[0].drug)
@@ -27,6 +30,7 @@ export default function NetworkTabs({ results, diseaseNames = [] }) {
   useEffect(() => {
     setEdges(null)
     setEdgesError(null)
+    setNetworkError(null)
   }, [selectedDrug])
 
   useEffect(() => {
@@ -39,6 +43,7 @@ export default function NetworkTabs({ results, diseaseNames = [] }) {
   }, [activeTab, selectedDrug])
 
   const drugChoices = results.slice(0, 10).map(r => r.drug)
+  const comparativeData = getComparativeAnalysis(analyzeResponse)
 
   return (
     <div>
@@ -103,16 +108,30 @@ export default function NetworkTabs({ results, diseaseNames = [] }) {
         )}
       </div>
 
-      {/* Tab 0: pyvis network iframe */}
+      {/* Tab 0: network visualization */}
       {activeTab === 0 && (
         <div>
-          <div className="network-frame">
-            <iframe key={selectedDrug} src={networkUrl(selectedDrug)} title={`PPI for ${selectedDrug}`} />
-          </div>
+          {networkError && (
+            <div className="error-banner">
+              ⚠️ {networkError}
+            </div>
+          )}
+
+          <iframe
+            title={`PPI graph for ${selectedDrug}`}
+            src={networkUrl(selectedDrug)}
+            style={{
+              width: '100%',
+              minHeight: '520px',
+              height: 'calc(100vh - 240px)',
+              border: '1px solid #e2e8f0',
+              borderRadius: '0.75rem',
+            }}
+          />
+
           <div style={{ fontSize: 11, color: 'var(--text-4)', marginTop: 10, lineHeight: 1.5 }}>
-            1-hop neighbourhood of <strong>{selectedDrug}</strong> targets (up to 50 nodes shown).
-            Full graph: 19,847 nodes · 412,399 edges.
-            Diamond nodes (◆) = drug targets colored by drug class.
+            Visualizing the actual STRING-based PPI neighborhood for the selected drug.
+            If the graph fails to load, retry or switch drugs.
           </div>
         </div>
       )}
@@ -170,6 +189,12 @@ export default function NetworkTabs({ results, diseaseNames = [] }) {
       {activeTab === 2 && (
         <div className="composition-tab-wrap">
           <CompositionPanel drugName={selectedDrug} />
+        </div>
+      )}
+
+      {comparativeData && (
+        <div className="comparative-panel-wrap">
+          <ComparativeAnalysisPanel data={comparativeData} />
         </div>
       )}
     </div>

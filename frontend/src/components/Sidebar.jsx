@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { groupDiseasesFromMeta, isDiseaseSelected } from '../constants/diseaseGroups'
 
 function AnimatedNumber({ value }) {
   const [display, setDisplay] = useState(0)
@@ -20,6 +21,29 @@ function AnimatedNumber({ value }) {
 }
 
 export default function Sidebar({ meta, metaError, selectedDisease, onSelectDisease }) {
+  const diseaseGroups = useMemo(
+    () => groupDiseasesFromMeta(meta?.diseases || []),
+    [meta?.diseases]
+  )
+
+  const [openCategories, setOpenCategories] = useState({})
+
+  useEffect(() => {
+    setOpenCategories(prev => {
+      const next = { ...prev }
+      for (const group of diseaseGroups) {
+        if (next[group.category] === undefined) next[group.category] = true
+      }
+      return next
+    })
+  }, [diseaseGroups])
+
+  const toggleCategory = (category) => {
+    setOpenCategories(prev => ({ ...prev, [category]: !prev[category] }))
+  }
+
+  let diseaseIndex = 0
+
   return (
     <aside className="sidebar">
       <div className="logo-block">
@@ -60,18 +84,43 @@ export default function Sidebar({ meta, metaError, selectedDisease, onSelectDise
       )}
 
       <div className="section-label">Available diseases</div>
-      <div className="disease-list">
-        {meta?.diseases?.map((d, i) => (
-          <button
-            key={d.name}
-            className={`disease-btn ${selectedDisease === d.name ? 'active' : ''}`}
-            onClick={() => onSelectDisease(d.name)}
-            style={{ animationDelay: `${i * 0.06}s` }}
-          >
-            <span className="disease-dot" />
-            {d.name}
-          </button>
-        ))}
+      <div className="disease-list disease-list--grouped">
+        {diseaseGroups.map(group => {
+          const isOpen = openCategories[group.category] !== false
+          return (
+            <div key={group.category} className="disease-category">
+              <button
+                type="button"
+                className={`disease-category-header${isOpen ? ' open' : ''}`}
+                onClick={() => toggleCategory(group.category)}
+                aria-expanded={isOpen}
+              >
+                <span className="disease-category-label">{group.category}</span>
+                <span className="disease-category-chevron" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+              </button>
+              {isOpen && (
+                <div className="disease-category-items">
+                  {group.diseases.map(({ label, apiName }) => {
+                    const idx = diseaseIndex++
+                    const active = isDiseaseSelected(selectedDisease, apiName)
+                    return (
+                      <button
+                        key={apiName}
+                        type="button"
+                        className={`disease-btn disease-btn--nested${active ? ' active' : ''}`}
+                        onClick={() => onSelectDisease(apiName)}
+                        style={{ animationDelay: `${idx * 0.06}s` }}
+                      >
+                        <span className="disease-dot" />
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       <div className="sidebar-footer">

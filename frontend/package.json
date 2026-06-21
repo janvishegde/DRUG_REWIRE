@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "recharts": "^2.10.0",
+    "cytoscape": "^3.28.0",
+    "cytoscape-cose-bilkent": "^4.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

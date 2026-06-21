@@ -26,8 +26,9 @@ DRUG_RSV_PATH  = REPO_ROOT / "drug_rsv_matrix.npy"
 DRUG_NAMES_PATH = REPO_ROOT / "drug_names.txt"
 DISEASE_DRS_PATH = REPO_ROOT / "disease_drs.npy"
 DISEASE_NAMES_PATH = REPO_ROOT / "disease_names.txt"
-PPI_PATH = REPO_ROOT / "src" / "P2" / "ppi_genes.csv"
+PPI_PATH = REPO_ROOT / "ppi_genes.csv"
 TARGETS_PATH = REPO_ROOT / "data" / "processed" / "canonical_drug_targets.csv"
+DISEASE_GENE_PATH = REPO_ROOT / "data" / "processed" / "disease_genes_expanded.csv"
 
 P2_PATH = REPO_ROOT / "src" / "P2"
 if str(P2_PATH) not in sys.path:
@@ -58,6 +59,15 @@ _comp_feat_matrix: Optional[np.ndarray] = None
 _comp_sim_matrix:  Optional[np.ndarray] = None
 _disease_comp_scores: Optional[np.ndarray] = None
 _comp_feat_names: list = []
+_disease_gene_sets: list[set] = []
+
+DISEASE_CSV_KEYS = {
+    "Parkinson's Disease": "parkinson_disease",
+    "Alzheimer's Disease": "alzheimer_disease",
+    "Type 2 Diabetes": "type_2_diabetes",
+    "Breast Cancer": "breast_cancer",
+    "Hypertension": "hypertension",
+}
 
 
 def _load_composition_data():
@@ -94,7 +104,27 @@ def _load_composition_data():
             _comp_feat_names = [l.strip() for l in f if l.strip()]
 
 
+def _load_disease_genes():
+    global _disease_gene_sets
+    _disease_gene_sets = []
+    if not DISEASE_GENE_PATH.exists():
+        return
+    df = pd.read_csv(DISEASE_GENE_PATH)
+    df.columns = df.columns.str.strip().str.lower()
+    disease_values = {v: [] for v in DISEASE_CSV_KEYS.values()}
+    for _, row in df.iterrows():
+        disease = str(row.get("disease", "")).strip()
+        gene = str(row.get("gene", "")).strip()
+        if disease and gene and disease in disease_values:
+            disease_values[disease].append(gene)
+    for name in disease_names:
+        csv_key = DISEASE_CSV_KEYS.get(name)
+        genes = disease_values.get(csv_key, [])
+        _disease_gene_sets.append(set(genes))
+
+
 _load_composition_data()
+_load_disease_genes()
 print(f"Composition data loaded: {len(_composition_data)} drugs, matrices: "
       f"feat={_comp_feat_matrix is not None}, sim={_comp_sim_matrix is not None}, "
       f"dis={_disease_comp_scores is not None}")
@@ -272,63 +302,75 @@ def analyze(req: AnalyzeRequest):
 @app.get("/api/network/{drug_name}", response_class=HTMLResponse)
 def get_network(drug_name: str):
     """Generate pyvis HTML for the drug's PPI neighbourhood."""
-    if ppi_graph is None:
-        raise HTTPException(status_code=503, detail="PPI graph not loaded")
-
-    target_genes = (
-        targets_df[targets_df["drug_name"] == drug_name]["gene_symbol"]
-        .dropna().unique().tolist()
-    )
-    if not target_genes:
-        raise HTTPException(status_code=404, detail=f"No targets for '{drug_name}'")
-
-    nodes = set(target_genes)
-    for gene in target_genes:
-        if gene in ppi_graph:
-            nodes.update(list(ppi_graph.neighbors(gene)))
-    nodes = list(nodes)[:50]
-    subgraph = ppi_graph.subgraph(nodes).copy()
-
-    try:
-        from pyvis.network import Network
-    except ImportError:
-        raise HTTPException(status_code=503, detail="pyvis not installed")
-
-    net = Network(height="520px", width="100%", bgcolor="#f8fafc", font_color="#1e293b")
-    for node in subgraph.nodes():
-        is_target = node in target_genes
-        color = "#6366f1" if is_target else "#94a3b8"
-        size  = 18 if is_target else 10
-        degree = subgraph.degree(node)
-        net.add_node(
-            node,
-            label=node,
-            color=color,
-            size=size,
-            title=f"Protein: {node}<br>Degree: {degree}<br>Drug target: {'Yes' if is_target else 'No'}",
+    if ppi_graph is not None:
+        target_genes = (
+            targets_df[targets_df["drug_name"] == drug_name]["gene_symbol"]
+            .dropna().unique().tolist()
         )
-    for source, target, data in subgraph.edges(data=True):
-        weight = float(data.get("weight", 0.0))
-        net.add_edge(source, target, title=f"Weight: {weight:.3f}", color="#cbd5e1")
+        if not target_genes:
+            raise HTTPException(status_code=404, detail=f"No targets for '{drug_name}'")
 
-    net.set_options("""
-    var options = {
-      "physics": {
-        "barnesHut": {
-          "gravitationalConstant": -3000,
-          "springLength": 100
+        nodes = set(target_genes)
+        for gene in target_genes:
+            if gene in ppi_graph:
+                nodes.update(list(ppi_graph.neighbors(gene)))
+        nodes = list(nodes)[:50]
+        subgraph = ppi_graph.subgraph(nodes).copy()
+
+        try:
+            from pyvis.network import Network
+        except ImportError:
+            raise HTTPException(status_code=503, detail="pyvis not installed")
+
+        net = Network(height="520px", width="100%", bgcolor="#f8fafc", font_color="#1e293b")
+        for node in subgraph.nodes():
+            is_target = node in target_genes
+            color = "#6366f1" if is_target else "#94a3b8"
+            size  = 18 if is_target else 10
+            degree = subgraph.degree(node)
+            net.add_node(
+                node,
+                label=node,
+                color=color,
+                size=size,
+                title=f"Protein: {node}<br>Degree: {degree}<br>Drug target: {'Yes' if is_target else 'No'}",
+            )
+        for source, target, data in subgraph.edges(data=True):
+            weight = float(data.get("weight", 0.0))
+            net.add_edge(source, target, title=f"Weight: {weight:.3f}", color="#cbd5e1")
+
+        net.set_options("""
+        var options = {
+          "physics": {
+            "barnesHut": {
+              "gravitationalConstant": -3000,
+              "springLength": 100
+            }
+          }
         }
-      }
-    }
-    """)
+        """)
 
-    with tempfile.NamedTemporaryFile(suffix=".html", delete=False, mode="w", encoding="utf-8") as f:
-        tmp_path = f.name
-    net.save_graph(tmp_path)
-    html = Path(tmp_path).read_text(encoding="utf-8")
-    Path(tmp_path).unlink(missing_ok=True)
-    return HTMLResponse(content=html)
+        with tempfile.NamedTemporaryFile(suffix=".html", delete=False, mode="w", encoding="utf-8") as f:
+            tmp_path = f.name
+        net.save_graph(tmp_path)
+        html = Path(tmp_path).read_text(encoding="utf-8")
+        Path(tmp_path).unlink(missing_ok=True)
 
+        # Fix pyvis asset paths so embedded HTML can load correctly
+        html = html.replace('<head>', '<head><base href="/" />')
+        html = html.replace('src="lib/', 'src="/lib/')
+        html = html.replace("src='lib/", "src='/lib/")
+        html = html.replace('href="lib/', 'href="/lib/')
+        html = html.replace("href='lib/", "href='/lib/")
+
+        return HTMLResponse(content=html)
+
+    raise HTTPException(status_code=503, detail="PPI graph not loaded")
+
+
+@app.get("/api/network-json/{drug_name}")
+def get_network_json(drug_name: str):
+    """Return a fallback network model for the drug when PPI graph is unavailable."""
     target_genes = (
         targets_df[targets_df["drug_name"] == drug_name]["gene_symbol"]
         .dropna().unique().tolist()
@@ -336,8 +378,77 @@ def get_network(drug_name: str):
     if not target_genes:
         raise HTTPException(status_code=404, detail=f"No targets for '{drug_name}'")
 
-    # Build disease-gene lookup
-    disease_gene_sets: list = []
+    disease_map = {name: genes for name, genes in zip(disease_names, _disease_gene_sets)}
+    disease_associations = {
+        gene: [name for name, genes in disease_map.items() if gene in genes]
+        for gene in set().union(*disease_map.values())
+    }
+
+    nodes = []
+    edges = []
+    node_set = set()
+    drug_node = f"drug:{drug_name}"
+    nodes.append({
+        "id": drug_node,
+        "label": drug_name,
+        "type": "drug",
+        "group": "drug",
+    })
+    node_set.add(drug_node)
+
+    for target in target_genes:
+        if target not in node_set:
+            nodes.append({
+                "id": target,
+                "label": target,
+                "type": "target",
+                "group": "target",
+                "diseases": disease_associations.get(target, []),
+            })
+            node_set.add(target)
+        
+        # Calculate binding strength from affinity: 1/(1+affinity_nM)
+        target_row = targets_df[targets_df["gene_symbol"] == target]
+        affinity_nm = None
+        if not target_row.empty:
+            affinity_nm = target_row.iloc[0].get("affinity_nm")
+        
+        if affinity_nm is not None and affinity_nm > 0:
+            binding_strength = 1.0 / (1.0 + float(affinity_nm))
+        else:
+            binding_strength = 0.5  # Default if affinity unknown
+        
+        edges.append({"source": drug_node, "target": target, "weight": round(binding_strength, 4)})
+
+    # add one-hop disease neighborhood
+    for target in target_genes:
+        assoc = disease_associations.get(target, [])
+        neighbors = set()
+        for disease in assoc:
+            for gene in disease_map.get(disease, [])[:8]:
+                if gene != target:
+                    neighbors.add(gene)
+        for neighbor in sorted(neighbors)[:20]:
+            if neighbor not in node_set:
+                nodes.append({
+                    "id": neighbor,
+                    "label": neighbor,
+                    "type": "disease_gene",
+                    "group": "disease_gene",
+                    "diseases": disease_associations.get(neighbor, []),
+                })
+                node_set.add(neighbor)
+            edges.append({"source": target, "target": neighbor, "weight": 0.5})
+
+    return {
+        "drug": drug_name,
+        "nodes": nodes,
+        "edges": edges,
+        "meta": {
+            "drug_targets": target_genes,
+            "disease_gene_counts": {name: len(genes) for name, genes in disease_map.items()},
+        },
+    }
     try:
         dg_df = pd.read_csv(REPO_ROOT / "data/processed/disease_genes_expanded.csv")
         dg_df.columns = dg_df.columns.str.strip().str.lower()
